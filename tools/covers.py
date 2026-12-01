@@ -235,5 +235,42 @@ def llm_text():
     save(fig, "llm-text-detection")
 
 
-for f in (heart, diabetes, misinformation, rumour, image_text, splatting, cnn, llm_text):
+def ar_storybook():
+    fig, ax = canvas()
+    # open book lying on a table, seen from the front
+    left = Polygon([(3.2, 1.0), (8.0, 1.5), (8.0, 2.9), (3.8, 2.4)], closed=True, fc="#141a3a", ec=VIS, lw=1.4)
+    right = Polygon([(8.0, 1.5), (12.8, 1.0), (12.2, 2.4), (8.0, 2.9)], closed=True, fc="#141a3a", ec=VIS, lw=1.4)
+    ax.add_patch(left); ax.add_patch(right)
+    for k in range(5):
+        y = 1.35 + k * .25
+        ax.plot([4.1 + k * .05, 7.5], [y + .02, y + .3], color="white", lw=1.6, alpha=.25)
+    # image target corners on the right page
+    for (x, y) in ((8.6, 1.6), (11.9, 1.3), (11.6, 2.3), (8.6, 2.6)):
+        glow_dots(ax, [x], [y], STAR, s=18)
+    # 3D scene popping out: vine of grapes and leaves made of points
+    t = np.linspace(0, 1, 400)
+    vx = 10.2 + 1.3 * np.sin(t * 5) * (1 - t * .4)
+    vy = 2.4 + t * 3.4
+    glow_line(ax, vx, vy, NLP, lw=2.2)
+    for c in np.linspace(.2, .95, 5):
+        i = int(c * 399)
+        bx, by = vx[i] + rng.normal(0, .25), vy[i] - .2
+        gx = bx + rng.normal(0, .18, 22); gy = by - np.abs(rng.normal(0, .35, 22))
+        glow_dots(ax, gx, gy, MED, s=26, alpha=.95)
+    leaves = 60
+    lx = vx[rng.integers(0, 400, leaves)] + rng.normal(0, .5, leaves)
+    ly = vy[rng.integers(0, 400, leaves)] + rng.normal(0, .3, leaves)
+    for x, y in zip(lx, ly):
+        ax.add_patch(Ellipse((x, y), .45, .18, angle=rng.uniform(0, 180), fc=NLP, alpha=.35, lw=0))
+    # light rays from the page up into the scene
+    for x0 in np.linspace(8.8, 11.6, 7):
+        ax.plot([x0, x0 + rng.normal(0, .6)], [2.2, 5.8], color=MULTI, lw=1, alpha=.18)
+    # phone frame scanning the page
+    ax.add_patch(FancyBboxPatch((1.2, 2.2), 1.6, 3.2, boxstyle="round,pad=.05,rounding_size=.25", fc="none", ec=MULTI, lw=2))
+    ax.plot([2.8, 8.6], [3.8, 2.6], color=MULTI, lw=1, alpha=.4, ls=(0, (4, 4)))
+    ax.plot([2.8, 11.6], [3.8, 2.3], color=MULTI, lw=1, alpha=.4, ls=(0, (4, 4)))
+    save(fig, "ar-storybook")
+
+
+for f in (heart, diabetes, misinformation, rumour, image_text, splatting, cnn, llm_text, ar_storybook):
     f()

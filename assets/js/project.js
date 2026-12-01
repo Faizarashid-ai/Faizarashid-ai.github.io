@@ -2,7 +2,7 @@
 // Each page only sets data-slug on <body>. Optional: data-pages (where project
 // pages live, default "/projects/") and class "dark" for the dark theme.
 import { createScene, AREAS } from "./scene.js";
-import { createBars } from "./bars3d.js?v=4";
+import { createBars } from "./bars3d.js?v=5";
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const slug = document.body.dataset.slug;
@@ -48,6 +48,12 @@ if (!p) {
       <p class="pipe-detail" aria-live="polite">${esc(p.pipeline[0].detail)}</p>
     </section>` : "";
 
+  const gallery = p.gallery ? `
+    <section class="gallery" aria-labelledby="gal-h">
+      <h2 id="gal-h">Screens from the app</h2>
+      <ul class="shots">${p.gallery.map(g => `<li><button type="button" class="zoom shot" aria-label="Open ${esc(g.caption)} full size"><img src="${root}assets/img/${esc(g.src)}" alt="${esc(g.caption)}" loading="lazy"></button><span>${esc(g.caption)}</span></li>`).join("")}</ul>
+    </section>` : "";
+
   const cover = p.cover ? `
     <div class="cover" id="cover"><img src="${root}assets/img/${esc(p.cover)}" alt="" width="1600" height="640"></div>` : "";
 
@@ -84,6 +90,7 @@ if (!p) {
         <section><h2>Tools</h2><ul class="stack">${p.stack.map(s => `<li>${esc(s)}</li>`).join("")}</ul></section>
       </aside>
       ${chart}
+      ${gallery}
       ${figure}
     </div>
     <nav class="nav-projects" aria-label="More projects">
@@ -148,8 +155,7 @@ if (!p) {
   }
 
   // full-size chart
-  const z = main.querySelector(".zoom");
-  if (z) z.addEventListener("click", () => {
+  main.querySelectorAll(".zoom").forEach(z => z.addEventListener("click", () => {
     const d = document.createElement("dialog");
     d.className = "lightbox";
     d.innerHTML = `<button type="button" class="close" aria-label="Close">Close</button>${z.innerHTML}`;
@@ -157,5 +163,5 @@ if (!p) {
     d.addEventListener("close", () => d.remove());
     d.addEventListener("click", e => { if (e.target === d || e.target.classList.contains("close")) d.close(); });
     d.showModal();
-  });
+  }));
 }

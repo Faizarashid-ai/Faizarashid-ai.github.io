@@ -160,6 +160,83 @@
     "cover": "covers/image-text-retrieval.png"
   },
   {
+    "slug": "ar-storybook",
+    "title": "AR Storybook: Stories That Come to Life",
+    "area": "vision",
+    "summary": "A mobile augmented reality app for children: point the phone at a printed storybook page and the story appears on it as an animated 3D scene.",
+    "headline": "4",
+    "headlineLabel": "classic stories that come to life in 3D on printed pages, scanned with a phone camera",
+    "problem": "Picture books are flat, and many children lose interest before the story ends. This final year project turns a printed storybook into an interactive experience: the phone camera recognizes each page and places an animated 3D scene on top of it, so the story plays out on the page itself.",
+    "approach": [
+      "My part was the augmented reality: I set up Vuforia image targets so the phone camera recognizes each printed page and anchors the 3D scene to it",
+      "Placed and animated the 3D characters and scenes with the Unity Animator; the 3D objects were built together with a teammate",
+      "An in-AR menu lets the child pick a story, including Fox and the Grapes, Thirsty Crow and Slow and Steady",
+      "The team built the rest of the app around it: Firebase login and sign up, a profile picture picker and a page to download and print the book",
+      "Final year project, built as a team in Unity and tested in the iPhone simulator and on a phone"
+    ],
+    "results": null,
+    "figure": null,
+    "figureCaption": null,
+    "stack": [
+      "Unity",
+      "C#",
+      "Vuforia Engine",
+      "Unity Animator",
+      "Firebase Authentication",
+      "TextMeshPro"
+    ],
+    "links": [],
+    "pipeline": [
+      {
+        "label": "Print",
+        "detail": "The child downloads the storybook and prints it; each page doubles as an image target"
+      },
+      {
+        "label": "Scan",
+        "detail": "Vuforia tracks the printed page through the phone camera and finds its position and angle"
+      },
+      {
+        "label": "Pick a story",
+        "detail": "A menu floating in AR lets the child choose which story to play"
+      },
+      {
+        "label": "3D scene",
+        "detail": "The story's 3D scene is anchored to the page and follows it as the book or phone moves"
+      },
+      {
+        "label": "Animate",
+        "detail": "Unity Animator plays the characters' animations so the story unfolds on the page"
+      }
+    ],
+    "cover": "covers/ar-storybook.png",
+    "gallery": [
+      {
+        "src": "ar-storybook/home-phone.png",
+        "caption": "Home page"
+      },
+      {
+        "src": "ar-storybook/book-phone.png",
+        "caption": "Download and print the book"
+      },
+      {
+        "src": "ar-storybook/profile-phone.png",
+        "caption": "Choose a profile picture"
+      },
+      {
+        "src": "ar-storybook/menu-phone.png",
+        "caption": "Story menu shown in AR"
+      },
+      {
+        "src": "ar-storybook/fox-phone.png",
+        "caption": "Fox and the Grapes appears on the page"
+      },
+      {
+        "src": "ar-storybook/scene-phone.png",
+        "caption": "The 3D scene anchored to the page"
+      }
+    ]
+  },
+  {
     "slug": "gaussian-splatting-indoor",
     "title": "Prior-Guided 3D Gaussian Splatting for Indoor Scenes",
     "area": "vision",
