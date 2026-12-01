@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Faiza Rashid | AI projects</title>
   <meta name="description" content="Faiza Rashid, MS Artificial Intelligence student at COMSATS University Islamabad. An interactive 3D map of projects in medical computer vision, explainable AI, NLP and machine learning.">
-  <link rel="stylesheet" href="/assets/css/site.css">
+  <link rel="stylesheet" href="/assets/css/site.css?v=4">
 </head>
 <body class="dark">
   <a class="skip" href="#projects">Skip to projects</a>
@@ -55,7 +55,7 @@
     import { AREAS } from "/assets/js/scene.js";
 
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    const projects = await fetch("/assets/projects.json").then(r => r.json());
+    const projects = await fetch("/assets/projects.json", { cache: "no-cache" }).then(r => r.json());
     const tip = document.getElementById("tip");
 
     let galaxy;

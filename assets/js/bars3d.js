@@ -37,6 +37,10 @@ export function createBars(host, results, { dark = true, colors, onHover = () =>
   const canvas = document.createElement("canvas");
   canvas.className = "bars3d-canvas";
   canvas.setAttribute("aria-hidden", "true");
+  // the canvas is absolutely placed so its size can never push the host taller
+  Object.assign(canvas.style, { position: "absolute", inset: "0", width: "100%", height: "100%" });
+  if (getComputedStyle(host).position === "static") host.style.position = "relative";
+  if (host.clientHeight < 120 || host.clientHeight > 900) host.style.height = "26rem";
   host.appendChild(canvas);
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });

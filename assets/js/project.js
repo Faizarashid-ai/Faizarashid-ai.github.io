@@ -2,14 +2,14 @@
 // Each page only sets data-slug on <body>. Optional: data-pages (where project
 // pages live, default "/projects/") and class "dark" for the dark theme.
 import { createScene, AREAS } from "./scene.js";
-import { createBars } from "./bars3d.js";
+import { createBars } from "./bars3d.js?v=4";
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const slug = document.body.dataset.slug;
 const root = "/";
 const pages = document.body.dataset.pages || "/projects/";
 const dark = document.body.classList.contains("dark");
-const projects = await fetch(root + "assets/projects.json").then(r => r.json());
+const projects = await fetch(root + "assets/projects.json", { cache: "no-cache" }).then(r => r.json());
 const i = projects.findIndex(p => p.slug === slug);
 const p = projects[i];
 const main = document.getElementById("main");
