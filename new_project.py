@@ -8,7 +8,8 @@ Dark is the default theme:
 To add a project:
   1. Add an entry to assets/projects.json (copy an existing one and edit it)
   2. Put its chart in assets/img/ and set "figure" to the file name
-  3. Run:  python new_project.py
+  3. Optional: add "pipeline" steps and run  python tools/covers.py  after adding a cover function
+  4. Run:  python new_project.py
 """
 import json, pathlib
 

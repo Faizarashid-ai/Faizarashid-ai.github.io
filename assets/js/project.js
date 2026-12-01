@@ -2,6 +2,7 @@
 // Each page only sets data-slug on <body>. Optional: data-pages (where project
 // pages live, default "/projects/") and class "dark" for the dark theme.
 import { createScene, AREAS } from "./scene.js";
+import { createBars } from "./bars3d.js";
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const slug = document.body.dataset.slug;
@@ -20,14 +21,39 @@ if (!p) {
   try { createScene(document.getElementById("space"), { focus: p.area, perCluster: 480, cameraZ: 4.6, offsetX: 1.9, dark }); } catch (e) { console.warn("3D view unavailable", e); }
 
   const table = p.results ? `
-    <table>
+    <table class="results-table">
       <thead><tr>${p.results.columns.map(c => `<th scope="col">${esc(c)}</th>`).join("")}</tr></thead>
-      <tbody>${p.results.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody>
+      <tbody>${p.results.rows.map((r, k) => `<tr data-row="${k}" tabindex="0">${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody>
     </table>` : "";
+
+  const chart = p.results ? `
+    <section class="chart3d" aria-labelledby="chart-h">
+      <div class="chart3d-head">
+        <h2 id="chart-h">Results in 3D</h2>
+        <div class="chips metric-chips" role="group" aria-label="Show metric">
+          ${p.results.columns.length > 2 ? `<button type="button" data-m="-1" aria-pressed="true">All</button>` + p.results.columns.slice(1).map((c, j) => `<button type="button" data-m="${j}" aria-pressed="false">${esc(c)}</button>`).join("") : ""}
+        </div>
+      </div>
+      <p class="hint">Drag to turn the chart, hover a bar for its value. The brightest bar in each metric is the best result.${p.results.rows.some(r => r.slice(1).some(c => !String(c).trim().endsWith("%"))) ? " Scores between 0 and 1, like F1, are drawn on the same 0 to 100 scale." : ""}</p>
+      <div class="chart3d-grid">
+        <div class="bars3d" id="bars3d"></div>
+        <div class="chart3d-table">${table}</div>
+      </div>
+    </section>` : "";
+
+  const pipeline = p.pipeline ? `
+    <section class="pipeline" aria-labelledby="pipe-h">
+      <h2 id="pipe-h">How it works</h2>
+      <ol class="pipe">${p.pipeline.map((s, k) => `<li><button type="button" data-k="${k}" aria-pressed="${k === 0}"><span class="pn">${k + 1}</span>${esc(s.label)}</button></li>`).join("")}</ol>
+      <p class="pipe-detail" aria-live="polite">${esc(p.pipeline[0].detail)}</p>
+    </section>` : "";
+
+  const cover = p.cover ? `
+    <div class="cover" id="cover"><img src="${root}assets/img/${esc(p.cover)}" alt="" width="1600" height="640"></div>` : "";
 
   const figure = p.figure ? `
     <figure class="figure">
-      <img src="${root}assets/img/${esc(p.figure)}" alt="${esc(p.figureCaption || p.title)}" loading="lazy">
+      <button type="button" class="zoom" aria-label="Open chart full size"><img src="${root}assets/img/${esc(p.figure)}" alt="${esc(p.figureCaption || p.title)}" loading="lazy"></button>
       ${p.figureCaption ? `<figcaption>${esc(p.figureCaption)}</figcaption>` : ""}
     </figure>` : "";
 
@@ -44,22 +70,92 @@ if (!p) {
       <h1>${esc(p.title)}</h1>
       <p class="lede">${esc(p.summary)}</p>
     </div>
+    ${cover}
     <div class="p-grid">
       <div>
         <section><h2>The problem</h2><p>${esc(p.problem)}</p></section>
+        ${pipeline}
         <section><h2>What I did</h2><ul class="steps">${p.approach.map(s => `<li>${esc(s)}</li>`).join("")}</ul></section>
         ${links ? `<section><h2>Code</h2>${links}</section>` : ""}
       </div>
       <aside class="side">
         <div class="big">${esc(p.headline)}</div>
         <p class="big-label">${esc(p.headlineLabel)}</p>
-        ${table ? `<section><h2>Results</h2>${table}</section>` : ""}
         <section><h2>Tools</h2><ul class="stack">${p.stack.map(s => `<li>${esc(s)}</li>`).join("")}</ul></section>
       </aside>
+      ${chart}
       ${figure}
     </div>
     <nav class="nav-projects" aria-label="More projects">
       <a href="${pages}${esc(prev.slug)}/">Previous: ${esc(prev.title)}</a>
       <a href="${pages}${esc(next.slug)}/">Next: ${esc(next.title)}</a>
     </nav>`;
+
+  // pipeline steps
+  const detail = main.querySelector(".pipe-detail");
+  main.querySelectorAll(".pipe button").forEach(b => {
+    const pick = () => {
+      main.querySelectorAll(".pipe button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      detail.textContent = p.pipeline[+b.dataset.k].detail;
+    };
+    b.addEventListener("click", pick);
+    b.addEventListener("mouseenter", pick);
+  });
+
+  // cover tilts with the pointer
+  const cv = document.getElementById("cover");
+  if (cv && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    cv.addEventListener("pointermove", e => {
+      const b = cv.getBoundingClientRect();
+      const x = (e.clientX - b.left) / b.width - .5, y = (e.clientY - b.top) / b.height - .5;
+      cv.style.transform = `perspective(1200px) rotateY(${x * 6}deg) rotateX(${-y * 6}deg)`;
+      cv.style.setProperty("--gx", `${(x + .5) * 100}%`); cv.style.setProperty("--gy", `${(y + .5) * 100}%`);
+    });
+    cv.addEventListener("pointerleave", () => { cv.style.transform = ""; });
+  }
+
+  // 3D results
+  if (p.results) {
+    const css = getComputedStyle(document.body);
+    const v = n => css.getPropertyValue(n).trim();
+    const trs = [...main.querySelectorAll(".results-table tbody tr")];
+    try {
+      const bars = createBars(document.getElementById("bars3d"), p.results, {
+        dark,
+        colors: {
+          // first metric uses the project's area color, the others take distinct colors
+          metrics: [v("--" + p.area), ...(dark ? ["#8cc8ff", "#2ec4b6", "#b07ce8", "#8fdc5c"] : ["#31688e", "#21918c", "#440154", "#3b9c4a"])
+            .filter(c => c.toLowerCase() !== v("--" + p.area).toLowerCase())],
+          best: dark ? "#fde725" : "#e0c419",
+          bestText: dark ? "#fde725" : "#14232b",
+        },
+        onHover: i => trs.forEach((t, k) => t.classList.toggle("on", k === i)),
+      });
+      trs.forEach((t, k) => {
+        t.addEventListener("mouseenter", () => bars.highlightRow(k));
+        t.addEventListener("focus", () => bars.highlightRow(k));
+        t.addEventListener("mouseleave", () => bars.highlightRow(-1));
+        t.addEventListener("blur", () => bars.highlightRow(-1));
+      });
+      main.querySelectorAll(".metric-chips button").forEach(b => b.addEventListener("click", () => {
+        main.querySelectorAll(".metric-chips button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+        bars.showMetric(+b.dataset.m);
+      }));
+    } catch (e) {
+      console.warn("3D chart unavailable", e);
+      document.getElementById("bars3d").remove();
+    }
+  }
+
+  // full-size chart
+  const z = main.querySelector(".zoom");
+  if (z) z.addEventListener("click", () => {
+    const d = document.createElement("dialog");
+    d.className = "lightbox";
+    d.innerHTML = `<button type="button" class="close" aria-label="Close">Close</button>${z.innerHTML}`;
+    document.body.appendChild(d);
+    d.addEventListener("close", () => d.remove());
+    d.addEventListener("click", e => { if (e.target === d || e.target.classList.contains("close")) d.close(); });
+    d.showModal();
+  });
 }

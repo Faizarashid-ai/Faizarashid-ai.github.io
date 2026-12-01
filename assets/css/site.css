@@ -200,3 +200,73 @@ body.dark main .index h2, body.dark main .about h2 { margin-top: .5rem; }
 body.dark .row a:hover .metric, body.dark .row a:focus-visible .metric { color: var(--star); }
 body.dark .p-head, body.dark .p-grid { position: relative; z-index: 1; }
 body.dark .switch, .switch { font-family: var(--display); }
+
+/* ---------- project page: cover, pipeline, 3D results ---------- */
+.cover {
+  position: relative; z-index: 1; max-width: 72rem; margin: 2.5rem 0 0;
+  border-radius: 14px; overflow: hidden; border: 1px solid var(--rule);
+  transition: transform .25s ease-out; transform-style: preserve-3d; will-change: transform;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .35);
+}
+.cover img { width: 100%; height: auto; }
+.cover::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(500px circle at var(--gx, 50%) var(--gy, 50%), rgba(255,255,255,.12), transparent 60%);
+}
+
+.pipe { list-style: none; padding: 0; margin: 0 0 1rem; display: flex; flex-wrap: wrap; gap: .5rem 0; }
+.pipe li { display: flex; align-items: center; }
+.pipe li + li::before {
+  content: ""; width: 1.6rem; height: 2px; margin: 0 .35rem;
+  background: repeating-linear-gradient(90deg, var(--ink-soft) 0 5px, transparent 5px 9px);
+  background-size: 18px 2px; animation: flow 1s linear infinite;
+}
+@keyframes flow { to { background-position: 18px 0; } }
+.pipe button {
+  font: 600 .92rem var(--display); color: var(--ink); background: var(--paper);
+  border: 1px solid var(--rule); border-radius: 999px; padding: .45rem .9rem .45rem .45rem;
+  cursor: pointer; display: inline-flex; align-items: center; gap: .5rem;
+}
+.pipe .pn {
+  display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%;
+  background: var(--rule); font-size: .8rem;
+}
+.pipe button:hover { border-color: var(--ink-soft); }
+.pipe button[aria-pressed="true"] { border-color: var(--ink); }
+.pipe button[aria-pressed="true"] .pn { background: var(--ink); color: var(--lightbox); }
+.pipe-detail {
+  min-height: 3.4em; margin: 0; padding: .9rem 1.1rem; border-left: 3px solid var(--ink);
+  background: var(--paper); border-radius: 0 8px 8px 0;
+}
+
+.chart3d { grid-column: 1 / -1; background: var(--paper); border: 1px solid var(--rule); border-radius: 14px; padding: clamp(1rem, 3vw, 2rem); }
+.chart3d-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
+.chart3d-head h2 { margin: 0 !important; }
+.chart3d .hint { font-family: var(--display); font-size: .9rem; color: var(--ink-soft); margin: .5rem 0 1rem; }
+.chart3d-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 2rem; align-items: center; }
+.bars3d { position: relative; height: clamp(20rem, 46vh, 28rem); }
+.bars3d-canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; }
+.bars3d-canvas:active { cursor: grabbing; }
+.results-table tbody tr { cursor: default; transition: background .15s; }
+.results-table tbody tr.on, .results-table tbody tr:hover, .results-table tbody tr:focus { background: rgba(127, 140, 180, .16); outline: none; }
+.metric-chips button { background: transparent; }
+body:not(.dark) .chips button { font: 600 .9rem var(--display); color: var(--ink); border: 1px solid var(--rule); border-radius: 999px; padding: .4rem .85rem; cursor: pointer; }
+body:not(.dark) .chips button[aria-pressed="true"] { background: var(--ink); color: var(--lightbox); }
+
+.figure .zoom { all: unset; cursor: zoom-in; display: block; }
+.figure .zoom:focus-visible { outline: 3px solid var(--multimodal); outline-offset: 3px; }
+dialog.lightbox { border: 0; padding: 1rem; max-width: min(96vw, 1400px); background: #fff; border-radius: 10px; }
+dialog.lightbox::backdrop { background: rgba(5, 7, 18, .85); }
+dialog.lightbox img { max-height: 85vh; width: auto; margin: 0 auto; }
+dialog.lightbox .close { font: 600 .9rem var(--display); float: right; margin-bottom: .5rem; padding: .35rem .8rem; border: 1px solid #c9d3d1; border-radius: 999px; background: #fff; cursor: pointer; }
+body.dark .cover, body.dark .chart3d { position: relative; z-index: 1; }
+
+@media (max-width: 820px) {
+  .chart3d-grid { grid-template-columns: 1fr; }
+  .cover { margin-top: 1.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pipe li + li::before { animation: none; }
+  .cover { transition: none; }
+}
+.results-table td:first-child, .results-table th:first-child { padding-left: .5rem; }

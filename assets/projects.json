@@ -57,7 +57,26 @@
         "label": "Code on GitHub",
         "url": "https://github.com/Faizarashid-ai/llm-misinformation-detection"
       }
-    ]
+    ],
+    "pipeline": [
+      {
+        "label": "Claim",
+        "detail": "A short statement to check, from FEVER or a news article"
+      },
+      {
+        "label": "Evidence",
+        "detail": "Wikipedia sentences for FEVER, or similar articles retrieved from a FAISS index of Sentence-BERT embeddings"
+      },
+      {
+        "label": "NLI model",
+        "detail": "BART-large-MNLI reads evidence as premise and claim as hypothesis"
+      },
+      {
+        "label": "Verdict",
+        "detail": "Supports, refutes or not enough info; for news, real or fake"
+      }
+    ],
+    "cover": "covers/llm-misinformation-detection.png"
   },
   {
     "slug": "image-text-retrieval",
@@ -115,7 +134,30 @@
         "label": "Code on GitHub",
         "url": "https://github.com/Faizarashid-ai/Image-Text-Retrieval-ann"
       }
-    ]
+    ],
+    "pipeline": [
+      {
+        "label": "Image",
+        "detail": "ResNet-18 turns each photo into a feature vector"
+      },
+      {
+        "label": "Caption",
+        "detail": "BERT-base turns each caption into a feature vector"
+      },
+      {
+        "label": "Shared space",
+        "detail": "Both are projected to 256 dimensions and trained with a symmetric InfoNCE loss"
+      },
+      {
+        "label": "Graph pruning",
+        "detail": "DiffA-LION scores image-text edges and softly prunes unreliable ones during training"
+      },
+      {
+        "label": "Retrieval",
+        "detail": "Nearest neighbors in the shared space give Recall@1, 5 and 10"
+      }
+    ],
+    "cover": "covers/image-text-retrieval.png"
   },
   {
     "slug": "gaussian-splatting-indoor",
@@ -139,7 +181,30 @@
       "3D reconstruction",
       "Computer vision"
     ],
-    "links": []
+    "links": [],
+    "pipeline": [
+      {
+        "label": "Photos",
+        "detail": "Multi-view images of an indoor room"
+      },
+      {
+        "label": "Camera poses",
+        "detail": "Structure-from-Motion, or pose-free methods like NopeRoomGS"
+      },
+      {
+        "label": "Gaussians",
+        "detail": "Millions of 3D Gaussians placed and optimized to match the photos"
+      },
+      {
+        "label": "Priors",
+        "detail": "Depth, planes, SDF or vision-language cues fix textureless walls and floors"
+      },
+      {
+        "label": "Render",
+        "detail": "Real-time novel views, compared on speed, memory and accuracy"
+      }
+    ],
+    "cover": "covers/gaussian-splatting-indoor.png"
   },
   {
     "slug": "bert-rumour-detection",
@@ -192,7 +257,26 @@
         "label": "Code on GitHub",
         "url": "https://github.com/Faizarashid-ai/Evaluating-BERT-based-language-models-for-detecting-misinformation"
       }
-    ]
+    ],
+    "pipeline": [
+      {
+        "label": "Tweet",
+        "detail": "6,425 PHEME source tweets from breaking-news events"
+      },
+      {
+        "label": "Clean",
+        "detail": "Remove links, mentions and noise, then tokenize to 128 tokens"
+      },
+      {
+        "label": "Fine-tune",
+        "detail": "BERT, RoBERTa and DistilBERT, 3 epochs each"
+      },
+      {
+        "label": "Compare",
+        "detail": "Accuracy and F1 on the same 20% validation split"
+      }
+    ],
+    "cover": "covers/bert-rumour-detection.png"
   },
   {
     "slug": "diabetes-prediction",
@@ -250,7 +334,30 @@
         "label": "Code on GitHub",
         "url": "https://github.com/Faizarashid-ai/Diabetes-Prediction-ML"
       }
-    ]
+    ],
+    "pipeline": [
+      {
+        "label": "Data",
+        "detail": "PIMA clinical measurements and Diabetes 2019 survey answers"
+      },
+      {
+        "label": "Prepare",
+        "detail": "Median imputation and one-hot encoding"
+      },
+      {
+        "label": "Train",
+        "detail": "Seven classifiers, tracked in MLflow"
+      },
+      {
+        "label": "Explain",
+        "detail": "XGBoost with SHAP feature importance in a Streamlit app"
+      },
+      {
+        "label": "Predict",
+        "detail": "Risk estimate from sliders in the app"
+      }
+    ],
+    "cover": "covers/diabetes-prediction.png"
   },
   {
     "slug": "heart-disease-prediction",
@@ -312,7 +419,30 @@
         "label": "Code on GitHub",
         "url": "https://github.com/Faizarashid-ai/Heart-Disease-Prediction"
       }
-    ]
+    ],
+    "pipeline": [
+      {
+        "label": "Patients",
+        "detail": "303 Cleveland records with 13 clinical features"
+      },
+      {
+        "label": "Prepare",
+        "detail": "Median imputation, MinMax scaling and one-hot encoding"
+      },
+      {
+        "label": "Select features",
+        "detail": "A decision tree with the entropy criterion keeps the most useful features"
+      },
+      {
+        "label": "Train",
+        "detail": "Nine classifiers plus hard-voting hybrids, tracked in MLflow"
+      },
+      {
+        "label": "Evaluate",
+        "detail": "Accuracy before and after feature selection"
+      }
+    ],
+    "cover": "covers/heart-disease-prediction.png"
   },
   {
     "slug": "cnn-image-classification",
@@ -363,7 +493,30 @@
       "CNN",
       "Data augmentation"
     ],
-    "links": []
+    "links": [],
+    "pipeline": [
+      {
+        "label": "Images",
+        "detail": "Cats and dogs at 150 x 150, CIFAR-10 classes at 32 x 32"
+      },
+      {
+        "label": "Augment",
+        "detail": "Rotation, shift, zoom, shear and flip"
+      },
+      {
+        "label": "Convolutions",
+        "detail": "Stacked conv and pooling layers learn edges, textures and shapes"
+      },
+      {
+        "label": "Classify",
+        "detail": "Dense layers output the class"
+      },
+      {
+        "label": "Evaluate",
+        "detail": "Confusion matrices and per-class accuracy"
+      }
+    ],
+    "cover": "covers/cnn-image-classification.png"
   },
   {
     "slug": "llm-text-detection",
@@ -387,6 +540,29 @@
       "Contrastive learning",
       "Retrieval"
     ],
-    "links": []
+    "links": [],
+    "pipeline": [
+      {
+        "label": "Text",
+        "detail": "A passage that may be human-written or AI-generated"
+      },
+      {
+        "label": "Rewrite signal",
+        "detail": "How much a small local LLM changes the text when rewriting it"
+      },
+      {
+        "label": "Representation",
+        "detail": "Multi-level contrastive embeddings of the text"
+      },
+      {
+        "label": "Retrieval",
+        "detail": "Similarity to known AI-generated texts"
+      },
+      {
+        "label": "Fuse",
+        "detail": "A small classifier combines the three signals"
+      }
+    ],
+    "cover": "covers/llm-text-detection.png"
   }
 ]
