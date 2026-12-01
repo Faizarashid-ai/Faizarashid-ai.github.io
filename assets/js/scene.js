@@ -28,7 +28,7 @@ function dotTexture() {
   return new THREE.CanvasTexture(c);
 }
 
-export function createScene(canvas, { focus = null, perCluster = 520, cameraZ = 9.5, offsetX = 1.6 } = {}) {
+export function createScene(canvas, { focus = null, perCluster = 520, cameraZ = 10.5, offsetX = 2.8 } = {}) {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -40,6 +40,10 @@ export function createScene(canvas, { focus = null, perCluster = 520, cameraZ = 
   const world = new THREE.Group();
   world.position.x = offsetX;
   scene.add(world);
+  // inner group lets a project page rotate around its own cluster
+  const inner = new THREE.Group();
+  world.add(inner);
+  if (focus && AREAS[focus]) inner.position.set(...AREAS[focus].center.map(v => -v));
 
   const sprite = dotTexture();
   const clusters = {};
@@ -60,7 +64,7 @@ export function createScene(canvas, { focus = null, perCluster = 520, cameraZ = 
       depthWrite: false, opacity: 0.85, sizeAttenuation: true,
     });
     const points = new THREE.Points(geo, mat);
-    world.add(points);
+    inner.add(points);
 
     // a few links between near neighbours, like a k-NN graph
     const linkPos = [];
@@ -72,7 +76,7 @@ export function createScene(canvas, { focus = null, perCluster = 520, cameraZ = 
     const lgeo = new THREE.BufferGeometry();
     lgeo.setAttribute("position", new THREE.Float32BufferAttribute(linkPos, 3));
     const lines = new THREE.LineSegments(lgeo, new THREE.LineBasicMaterial({ color: a.color, transparent: true, opacity: 0.25 }));
-    world.add(lines);
+    inner.add(lines);
 
     clusters[name] = { points, lines, target: 1 };
   }

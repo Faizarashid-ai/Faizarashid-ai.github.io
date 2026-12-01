@@ -14,7 +14,7 @@ if (!p) {
   main.innerHTML = `<div class="p-head"><h1>Project not found</h1><p class="lede">No project is listed under "${esc(slug)}". <a href="${root}">See all projects</a>.</p></div>`;
 } else {
   document.title = `${p.title} | Faiza Rashid`;
-  try { createScene(document.getElementById("space"), { focus: p.area, perCluster: 380, cameraZ: 11, offsetX: 2.4 }); } catch (e) { console.warn("3D view unavailable", e); }
+  try { createScene(document.getElementById("space"), { focus: p.area, perCluster: 420, cameraZ: 6.5, offsetX: 2.2 }); } catch (e) { console.warn("3D view unavailable", e); }
 
   const table = p.results ? `
     <table>
