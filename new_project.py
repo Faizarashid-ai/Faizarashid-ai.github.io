@@ -1,4 +1,4 @@
-"""Create the page folder for every project in assets/projects.json.
+"""Create the light and dark page folders for every project in assets/projects.json.
 
 To add a project:
   1. Add an entry to assets/projects.json (copy an existing one and edit it)
@@ -8,9 +8,11 @@ To add a project:
 import json, pathlib
 
 root = pathlib.Path(__file__).parent
-template = (root / "assets" / "project-template.html").read_text(encoding="utf-8")
+light = (root / "assets" / "project-template.html").read_text(encoding="utf-8")
+dark = (root / "assets" / "project-template-dark.html").read_text(encoding="utf-8")
 for p in json.loads((root / "assets" / "projects.json").read_text(encoding="utf-8")):
-    page = root / "projects" / p["slug"] / "index.html"
-    page.parent.mkdir(parents=True, exist_ok=True)
-    page.write_text(template.replace("SLUG", p["slug"]), encoding="utf-8")
-    print("page ready:", page.relative_to(root))
+    for folder, template in (("projects", light), ("dark/projects", dark)):
+        page = root / folder / p["slug"] / "index.html"
+        page.parent.mkdir(parents=True, exist_ok=True)
+        page.write_text(template.replace("SLUG", p["slug"]), encoding="utf-8")
+        print("page ready:", page.relative_to(root))

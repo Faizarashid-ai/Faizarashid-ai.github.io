@@ -1,20 +1,23 @@
 // Renders one project page from assets/projects.json.
-// Each page in projects/<slug>/index.html only sets data-slug on <body>.
+// Each page only sets data-slug on <body>. Optional: data-pages (where project
+// pages live, default "/projects/") and class "dark" for the dark theme.
 import { createScene, AREAS } from "./scene.js";
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const slug = document.body.dataset.slug;
-const root = "../../";
+const root = "/";
+const pages = document.body.dataset.pages || "/projects/";
+const dark = document.body.classList.contains("dark");
 const projects = await fetch(root + "assets/projects.json").then(r => r.json());
 const i = projects.findIndex(p => p.slug === slug);
 const p = projects[i];
 const main = document.getElementById("main");
 
 if (!p) {
-  main.innerHTML = `<div class="p-head"><h1>Project not found</h1><p class="lede">No project is listed under "${esc(slug)}". <a href="${root}">See all projects</a>.</p></div>`;
+  main.innerHTML = `<div class="p-head"><h1>Project not found</h1><p class="lede">No project is listed under "${esc(slug)}". <a href="${pages.replace(/projects\/$/, "")}">See all projects</a>.</p></div>`;
 } else {
   document.title = `${p.title} | Faiza Rashid`;
-  try { createScene(document.getElementById("space"), { focus: p.area, perCluster: 480, cameraZ: 4.6, offsetX: 1.9 }); } catch (e) { console.warn("3D view unavailable", e); }
+  try { createScene(document.getElementById("space"), { focus: p.area, perCluster: 480, cameraZ: 4.6, offsetX: 1.9, dark }); } catch (e) { console.warn("3D view unavailable", e); }
 
   const table = p.results ? `
     <table>
@@ -56,7 +59,7 @@ if (!p) {
       ${figure}
     </div>
     <nav class="nav-projects" aria-label="More projects">
-      <a href="${root}projects/${esc(prev.slug)}/">Previous: ${esc(prev.title)}</a>
-      <a href="${root}projects/${esc(next.slug)}/">Next: ${esc(next.title)}</a>
+      <a href="${pages}${esc(prev.slug)}/">Previous: ${esc(prev.title)}</a>
+      <a href="${pages}${esc(next.slug)}/">Next: ${esc(next.title)}</a>
     </nav>`;
 }

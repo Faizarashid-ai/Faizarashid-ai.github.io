@@ -2,6 +2,9 @@
 // Drag to rotate. highlight(area) brightens one cluster and dims the rest.
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 
+// brighter versions of the same viridis stops, for dark backgrounds
+export const DARK = { medical: "#b07ce8", vision: "#5aa8e0", multimodal: "#2ec4b6", nlp: "#8fdc5c" };
+
 export const AREAS = {
   medical:    { color: "#440154", center: [-2.6,  0.9,  0.4], label: "Medical imaging and health" },
   vision:     { color: "#31688e", center: [ 0.2, -1.4, -1.6], label: "Computer vision" },
@@ -28,7 +31,7 @@ function dotTexture() {
   return new THREE.CanvasTexture(c);
 }
 
-export function createScene(canvas, { focus = null, perCluster = 520, cameraZ = 10.5, offsetX = 2.8 } = {}) {
+export function createScene(canvas, { focus = null, perCluster = 520, cameraZ = 10.5, offsetX = 2.8, dark = false } = {}) {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -59,8 +62,9 @@ export function createScene(canvas, { focus = null, perCluster = 520, cameraZ = 
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    const col = dark ? DARK[name] : a.color;
     const mat = new THREE.PointsMaterial({
-      color: new THREE.Color(a.color), size: 0.11, map: sprite, transparent: true,
+      color: new THREE.Color(col), blending: dark ? THREE.AdditiveBlending : THREE.NormalBlending, size: 0.11, map: sprite, transparent: true,
       depthWrite: false, opacity: 0.85, sizeAttenuation: true,
     });
     const points = new THREE.Points(geo, mat);
@@ -75,7 +79,7 @@ export function createScene(canvas, { focus = null, perCluster = 520, cameraZ = 
     }
     const lgeo = new THREE.BufferGeometry();
     lgeo.setAttribute("position", new THREE.Float32BufferAttribute(linkPos, 3));
-    const lines = new THREE.LineSegments(lgeo, new THREE.LineBasicMaterial({ color: a.color, transparent: true, opacity: 0.25 }));
+    const lines = new THREE.LineSegments(lgeo, new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.25 }));
     inner.add(lines);
 
     clusters[name] = { points, lines, target: 1 };

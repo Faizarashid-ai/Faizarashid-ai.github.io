@@ -136,3 +136,67 @@ td:not(:first-child), th:not(:first-child) { text-align: right; font-variant-num
   .bar nav { gap: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+
+/* ================= dark theme ================= */
+body.dark {
+  --lightbox: #090c1a;
+  --paper: rgba(18, 22, 42, 0.78);
+  --ink: #e9edf6;
+  --ink-soft: #9ba5bd;
+  --rule: #262d4a;
+  --link: #8cc8ff;
+  --medical: #b07ce8;
+  --vision: #5aa8e0;
+  --multimodal: #2ec4b6;
+  --nlp: #8fdc5c;
+  --star: #fde725;
+  background: radial-gradient(1200px 700px at 70% 20%, #1a1740 0%, #090c1a 60%) fixed, #090c1a;
+  color: var(--ink);
+}
+html:has(body.dark) { background: #090c1a; }
+body.dark .bar a { color: var(--ink); }
+body.dark .figure img { background: #fff; border-radius: 6px; }
+body.dark .rows { border-top-color: var(--ink); }
+body.dark th { border-bottom-color: var(--ink); }
+body.dark .stack li { background: rgba(255,255,255,.04); }
+body.dark .nav-projects a, body.dark footer a { color: var(--ink); }
+body.dark ::selection { background: var(--star); color: #090c1a; }
+
+/* galaxy home: the 3D scene sits behind the whole page */
+.galaxy-bg { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; cursor: grab; }
+body.dark .bar, body.dark main, body.dark footer, .g-hero { position: relative; z-index: 1; }
+.g-hero { min-height: 100vh; padding: clamp(6rem, 16vh, 9rem) clamp(1.25rem, 4vw, 3rem) 3rem; pointer-events: none; display: flex; flex-direction: column; justify-content: center; }
+.g-hero h1 { font-family: var(--display); font-weight: 800; font-size: clamp(3.2rem, 10vw, 8rem); line-height: .9; letter-spacing: -.04em; margin: 0 0 1.25rem; max-width: 10ch; }
+.g-hero p { font-size: 1.2rem; max-width: 33rem; margin: 0 0 1.5rem; }
+.chips { display: flex; flex-wrap: wrap; gap: .6rem; pointer-events: auto; }
+.chips button {
+  font: 600 .9rem var(--display); color: var(--ink); background: rgba(255,255,255,.05);
+  border: 1px solid var(--rule); border-radius: 999px; padding: .45rem .9rem; cursor: pointer;
+  display: inline-flex; align-items: center; gap: .5rem;
+}
+.chips button:hover { border-color: var(--ink-soft); }
+.chips button[aria-pressed="true"] { background: var(--ink); color: #090c1a; border-color: var(--ink); }
+.g-hint { font-family: var(--display); font-size: .85rem; color: var(--ink-soft); margin-top: 1.25rem !important; }
+.g-hint .star { display: inline-block; width: .65rem; height: .65rem; border-radius: 50%; background: var(--star); box-shadow: 0 0 10px var(--star); vertical-align: middle; margin-right: .3rem; }
+
+.tip {
+  position: fixed; z-index: 5; pointer-events: none; max-width: 18rem;
+  background: rgba(12, 15, 34, .92); border: 1px solid var(--rule); border-radius: 8px;
+  padding: .75rem .9rem; font-family: var(--display); color: var(--ink);
+  box-shadow: 0 10px 30px rgba(0,0,0,.4); opacity: 0; transition: opacity .15s;
+}
+.tip.on { opacity: 1; }
+.tip strong { display: block; font-size: 1rem; line-height: 1.25; }
+.tip .num { color: var(--star); font-weight: 800; font-size: 1.6rem; display: block; margin-top: .35rem; }
+.tip small { color: var(--ink-soft); font-size: .78rem; display: block; line-height: 1.35; }
+.tip em { font-style: normal; color: var(--ink-soft); font-size: .75rem; display: block; margin-top: .45rem; }
+
+body.dark main .index, body.dark main .about {
+  background: var(--paper); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--rule); border-radius: 12px; padding: 1.5rem clamp(1rem, 3vw, 2.5rem) 2rem;
+  margin-bottom: 2rem;
+}
+body.dark main .index h2, body.dark main .about h2 { margin-top: .5rem; }
+body.dark .row a:hover .metric, body.dark .row a:focus-visible .metric { color: var(--star); }
+body.dark .p-head, body.dark .p-grid { position: relative; z-index: 1; }
+body.dark .switch, .switch { font-family: var(--display); }
