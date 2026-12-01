@@ -2,7 +2,7 @@
 // Each page only sets data-slug on <body>. Optional: data-pages (where project
 // pages live, default "/projects/") and class "dark" for the dark theme.
 import { createScene, AREAS } from "./scene.js";
-import { createBars } from "./bars3d.js?v=6";
+import { createBars } from "./bars3d.js?v=7";
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const slug = document.body.dataset.slug;
@@ -112,11 +112,20 @@ if (!p) {
   // live 3D cover, when the project has one; the drawn cover stays as a fallback
   const cv = document.getElementById("cover");
   if (cv && p.cover3d) {
-    import(`./covers/${p.cover3d}.js?v=6`).then(m => {
+    // the drawing stays until the 3D scene has really drawn its first frames
+    const img = cv.querySelector("img");
+    let ok = false;
+    try { ok = !!document.createElement("canvas").getContext("webgl2") || !!document.createElement("canvas").getContext("webgl"); } catch (e) {}
+    if (ok) import(`./covers/${p.cover3d}.js?v=7`).then(m => {
       const c = m.mountCover(cv, { reduce: matchMedia("(prefers-reduced-motion: reduce)").matches });
-      cv.querySelector("img").remove();
-      const b = cv.querySelector(".replay"); b.hidden = false; b.addEventListener("click", () => c.replay());
-      cv.querySelector(".cover-hint").hidden = false;
+      const canvas3d = cv.querySelector(".cover3d-canvas");
+      canvas3d.style.opacity = "0";
+      c.onReady = () => {
+        canvas3d.style.transition = "opacity .6s"; canvas3d.style.opacity = "1"; img.style.opacity = "0";
+        const b = cv.querySelector(".replay"); b.hidden = false; b.addEventListener("click", () => c.replay());
+        cv.querySelector(".cover-hint").hidden = false;
+      };
+      c.onFail = () => { canvas3d.remove(); img.style.opacity = "1"; cv.querySelector(".replay").hidden = true; cv.querySelector(".cover-hint").hidden = true; };
     }).catch(e => console.warn("3D cover unavailable", e));
   }
   // drawn covers tilt with the pointer

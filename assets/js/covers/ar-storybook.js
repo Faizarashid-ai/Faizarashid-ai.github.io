@@ -12,6 +12,13 @@ const C = {
 };
 
 // ---------- helpers ----------
+if (!CanvasRenderingContext2D.prototype.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r);
+    this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath();
+  };
+}
 function roundedRect(w, h, r) {
   const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
   s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
@@ -80,9 +87,10 @@ export function mountCover(host, { reduce = false } = {}) {
   canvas.setAttribute("role", "img");
   host.appendChild(canvas);
 
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.shadowMap.enabled = true;
+  const small = Math.min(innerWidth, innerHeight) < 700;
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !small, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 2));
+  renderer.shadowMap.enabled = !small;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -214,7 +222,7 @@ export function mountCover(host, { reduce = false } = {}) {
   const phoneBody = new THREE.Mesh(shell, [new THREE.MeshStandardMaterial({ color: C.body, roughness: .35, metalness: .6 }), new THREE.MeshStandardMaterial({ color: C.frame, roughness: .25, metalness: .9 })]);
   phone.add(phoneBody);
   // screen: the phone camera's live view (render target) plus the scanning UI drawn on a canvas
-  const RT = new THREE.WebGLRenderTarget(360, 750, { samples: 4 });
+  const RT = new THREE.WebGLRenderTarget(360, 750, { samples: renderer.capabilities.isWebGL2 && !small ? 4 : 0 });
   RT.texture.colorSpace = THREE.SRGBColorSpace;
   const SW = PWd - .05, SH = PH - .05;
   const screenGeo = normalizeUV(new THREE.ShapeGeometry(roundedRect(SW, SH, .11), 12), SW, SH);
@@ -333,7 +341,9 @@ export function mountCover(host, { reduce = false } = {}) {
   new ResizeObserver(resize).observe(host); resize();
 
   const camBase = new THREE.Vector3(.3, 3.1, 6.1);
-  renderer.setAnimationLoop(() => {
+  let onFail = () => {}, onReady = () => {}, frames = 0;
+  renderer.setAnimationLoop(() => { try { frame(); if (++frames === 2) onReady(); } catch (e) { renderer.setAnimationLoop(null); console.warn("3D cover stopped", e); onFail(e); } });
+  function frame() {
     const now = performance.now() / 1000, t = now - t0, clock = now;
     const s = reduce ? 1 : clamp01(t / SCAN);                 // scan progress
     const gT = reduce ? 99 : t - SCAN - .3;                    // time since found
@@ -380,7 +390,7 @@ export function mountCover(host, { reduce = false } = {}) {
     renderer.setRenderTarget(RT); renderer.render(scene, phoneCam); renderer.setRenderTarget(null);
     phone.visible = true; cone.visible = true; coneEdges.visible = true;
     renderer.render(scene, camera);
-  });
+  }
 
-  return { replay };
+  return { replay, set onFail(f) { onFail = f; }, set onReady(f) { onReady = f; } };
 }
