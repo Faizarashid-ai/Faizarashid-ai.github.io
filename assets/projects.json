@@ -1,0 +1,392 @@
+[
+  {
+    "slug": "llm-misinformation-detection",
+    "title": "LLM-Generated Misinformation Detection",
+    "area": "nlp",
+    "summary": "Checking claims against evidence, and a hybrid retrieval detector for fake news.",
+    "headline": "68.0%",
+    "headlineLabel": "claim verification accuracy with evidence, up from 37.0% without",
+    "problem": "Large language models can write convincing fake news in seconds. Detectors that look only at the text struggle, because a well-written false claim reads just like a true one. This project tests how much retrieved evidence helps.",
+    "approach": [
+      "Claim verification on FEVER with BART-large-MNLI: the evidence sentences are the premise and the claim is the hypothesis, so entailment, contradiction and neutral map to SUPPORTS, REFUTES and NOT ENOUGH INFO",
+      "A zero-shot baseline that sees only the claim, for comparison",
+      "ASR-MRAG, a hybrid fake news detector: a TF-IDF + Logistic Regression classifier plus a FAISS index of Sentence-BERT embeddings that retrieves similar articles and scores claim-evidence similarity",
+      "Evaluated on 200 FEVER claims and on the full held-out test set of about 9,000 news articles"
+    ],
+    "results": {
+      "columns": [
+        "Method",
+        "Accuracy",
+        "F1"
+      ],
+      "rows": [
+        [
+          "Zero-shot, claim only (FEVER)",
+          "37.0%",
+          "0.27"
+        ],
+        [
+          "Evidence NLI (FEVER)",
+          "68.0%",
+          "0.67"
+        ],
+        [
+          "TF-IDF + Logistic Regression (news)",
+          "98.8%",
+          "0.99"
+        ],
+        [
+          "ASR-MRAG hybrid (news)",
+          "87.0%",
+          "0.86"
+        ]
+      ]
+    },
+    "figure": "misinformation-results.png",
+    "figureCaption": "Evidence almost doubles FEVER accuracy. On the news dataset a simple TF-IDF model is very strong, and the hybrid trades some accuracy for evidence-backed predictions.",
+    "stack": [
+      "Python",
+      "Hugging Face Transformers",
+      "BART-large-MNLI",
+      "Sentence-BERT",
+      "FAISS",
+      "scikit-learn"
+    ],
+    "links": [
+      {
+        "label": "Code on GitHub",
+        "url": "https://github.com/Faizarashid-ai/llm-misinformation-detection"
+      }
+    ]
+  },
+  {
+    "slug": "image-text-retrieval",
+    "title": "Noise-Robust Image-Text Retrieval",
+    "area": "multimodal",
+    "summary": "A dual encoder that finds the right caption for a photo, and the right photo for a caption.",
+    "headline": "61.4%",
+    "headlineLabel": "mean Recall@10 on 1,000 Flickr8k test images",
+    "problem": "Image-text retrieval models score well on clean benchmarks, but real data is noisy: object detectors miss things and captions are informal. Graph-based methods that model relations between objects break down when those relations are wrong.",
+    "approach": [
+      "Dual-encoder baseline: ResNet-18 for images and BERT-base for captions, both projected into a shared 256-dimensional space",
+      "Trained with a symmetric InfoNCE contrastive loss for 10 epochs on Flickr8k (6,000 training images, 5 captions each)",
+      "Proposed DiffA-LION: build a heterogeneous image-text graph during training, score each relation edge by region-phrase similarity, neighbor consistency and detector confidence, and softly prune unreliable edges with a curriculum",
+      "The graph is used only in training, so retrieval at test time stays as fast as the baseline"
+    ],
+    "results": {
+      "columns": [
+        "Direction",
+        "R@1",
+        "R@5",
+        "R@10"
+      ],
+      "rows": [
+        [
+          "Image to text",
+          "19.1%",
+          "47.4%",
+          "62.6%"
+        ],
+        [
+          "Text to image",
+          "17.0%",
+          "46.2%",
+          "60.2%"
+        ],
+        [
+          "Mean",
+          "18.1%",
+          "46.8%",
+          "61.4%"
+        ]
+      ]
+    },
+    "figure": "image-text-loss.png",
+    "figureCaption": "Training loss falls steadily from 2.42 to 0.28 over 10 epochs.",
+    "stack": [
+      "PyTorch",
+      "ResNet-18",
+      "BERT",
+      "Contrastive learning",
+      "Flickr8k"
+    ],
+    "links": [
+      {
+        "label": "Code on GitHub",
+        "url": "https://github.com/Faizarashid-ai/Image-Text-Retrieval-ann"
+      }
+    ]
+  },
+  {
+    "slug": "gaussian-splatting-indoor",
+    "title": "Prior-Guided 3D Gaussian Splatting for Indoor Scenes",
+    "area": "vision",
+    "summary": "How planar and geometric priors fix 3D reconstruction of plain walls, floors and ceilings.",
+    "headline": "8",
+    "headlineLabel": "reconstruction methods compared on speed, memory and accuracy",
+    "problem": "NeRF and standard 3D Gaussian Splatting render scenes beautifully, but on large textureless surfaces they produce floating artifacts and incomplete geometry. Indoor rooms are full of exactly these surfaces.",
+    "approach": [
+      "Built a taxonomy of 3D reconstruction: traditional geometry (SfM, MVS), implicit neural rendering (NeRF, Instant-NGP), explicit 3D Gaussian Splatting and prior-guided 3DGS",
+      "Compared IndoorGS, PlanarGS, GaussianRoom, FreeSplat++, NopeRoomGS, PGSR, Mip-Splatting and DepthSplat on rendering speed, memory efficiency and accuracy on textureless areas",
+      "Identified the open gap: no systematic comparison of how these priors trade off speed, memory and quality in real indoor scenes"
+    ],
+    "results": null,
+    "figure": "gaussian-splatting-taxonomy.png",
+    "figureCaption": "Taxonomy of 3D scene reconstruction methods for indoor environments.",
+    "stack": [
+      "3D Gaussian Splatting",
+      "NeRF",
+      "3D reconstruction",
+      "Computer vision"
+    ],
+    "links": []
+  },
+  {
+    "slug": "bert-rumour-detection",
+    "title": "Rumour Detection with BERT, RoBERTa and DistilBERT",
+    "area": "nlp",
+    "summary": "Fine-tuning three transformers to tell rumours from facts on Twitter.",
+    "headline": "86.6%",
+    "headlineLabel": "accuracy with DistilBERT on PHEME",
+    "problem": "Rumours spread on Twitter faster than anyone can check them. A recent study found that different BERT-based models produce embeddings of similar quality for rumour detection. This project tests that claim by fine-tuning three of them under the same setup.",
+    "approach": [
+      "PHEME dataset: 6,425 source tweets from breaking-news events, labeled rumour or non-rumour, split 80/20",
+      "Fine-tuned bert-base-cased, roberta-base and distilbert-base-uncased with the Hugging Face Trainer (3 epochs, batch size 16, learning rate 2e-5, max length 128)",
+      "Compared accuracy and F1 on the same validation set"
+    ],
+    "results": {
+      "columns": [
+        "Model",
+        "Accuracy",
+        "F1 (rumour)"
+      ],
+      "rows": [
+        [
+          "BERT",
+          "85.29%",
+          "0.783"
+        ],
+        [
+          "RoBERTa",
+          "85.91%",
+          "0.796"
+        ],
+        [
+          "DistilBERT",
+          "86.61%",
+          "0.797"
+        ]
+      ]
+    },
+    "figure": "bert-rumour-results.png",
+    "figureCaption": "All three models land within 1.3 points of each other. DistilBERT is the smallest and slightly the best.",
+    "stack": [
+      "Hugging Face Transformers",
+      "BERT",
+      "RoBERTa",
+      "DistilBERT",
+      "PyTorch"
+    ],
+    "links": [
+      {
+        "label": "Code on GitHub",
+        "url": "https://github.com/Faizarashid-ai/Evaluating-BERT-based-language-models-for-detecting-misinformation"
+      }
+    ]
+  },
+  {
+    "slug": "diabetes-prediction",
+    "title": "Diabetes Prediction with Machine Learning",
+    "area": "medical",
+    "summary": "Seven classifiers on clinical and lifestyle data, and a risk app that explains its predictions.",
+    "headline": "95.8%",
+    "headlineLabel": "test accuracy with a decision tree on the Diabetes 2019 survey data",
+    "problem": "Diabetes often goes undiagnosed for years. This project compares classical models on clinical measurements (PIMA) and on lifestyle survey answers (Diabetes 2019), and builds a small app that shows which factors drive each prediction.",
+    "approach": [
+      "PIMA: 768 patients and 8 clinical measurements, evaluated with 5-fold and 10-fold cross-validation",
+      "Diabetes 2019: survey answers cleaned with median imputation and one-hot encoding, evaluated on a held-out test set",
+      "Compared Logistic and Linear Regression, KNN, SVM, Naive Bayes, Decision Tree and Random Forest, tracked in MLflow",
+      "Streamlit app: trains an XGBoost model on an uploaded CSV, shows the ROC curve and SHAP feature importance, and predicts risk from sliders"
+    ],
+    "results": {
+      "columns": [
+        "Dataset and model",
+        "Accuracy"
+      ],
+      "rows": [
+        [
+          "PIMA, Logistic Regression (10-fold CV)",
+          "77.1%"
+        ],
+        [
+          "PIMA, Random Forest (10-fold CV)",
+          "76.3%"
+        ],
+        [
+          "Diabetes 2019, Decision Tree",
+          "95.8%"
+        ],
+        [
+          "Diabetes 2019, Random Forest",
+          "95.1%"
+        ],
+        [
+          "Diabetes 2019, Logistic Regression",
+          "89.5%"
+        ]
+      ]
+    },
+    "figure": "diabetes-results.png",
+    "figureCaption": "Linear models hold their own on PIMA; tree models win on the survey data, where features interact non-linearly.",
+    "stack": [
+      "scikit-learn",
+      "XGBoost",
+      "SHAP",
+      "Streamlit",
+      "MLflow"
+    ],
+    "links": [
+      {
+        "label": "Code on GitHub",
+        "url": "https://github.com/Faizarashid-ai/Diabetes-Prediction-ML"
+      }
+    ]
+  },
+  {
+    "slug": "heart-disease-prediction",
+    "title": "Heart Disease Prediction with Hybrid Machine Learning",
+    "area": "medical",
+    "summary": "Nine classifiers and voting ensembles on the Cleveland heart disease data.",
+    "headline": "91.8%",
+    "headlineLabel": "test accuracy with Random Forest after feature selection",
+    "problem": "Early prediction of heart disease from routine clinical measurements can support diagnosis. The question here is which classifiers work best on a small clinical dataset, and whether feature selection and hybrid ensembles help.",
+    "approach": [
+      "Cleveland dataset: 303 patients, 13 clinical features; median imputation, MinMax scaling and one-hot encoding",
+      "Feature selection with a decision tree (entropy criterion)",
+      "Compared Logistic Regression, Decision Tree, Random Forest, Naive Bayes, KNN, SVM, MLP, Gradient Boosting and XGBoost, plus hard-voting hybrids, all tracked in MLflow"
+    ],
+    "results": {
+      "columns": [
+        "Model",
+        "All features",
+        "After selection"
+      ],
+      "rows": [
+        [
+          "Random Forest",
+          "86.9%",
+          "91.8%"
+        ],
+        [
+          "SVM (linear)",
+          "86.9%",
+          "90.2%"
+        ],
+        [
+          "Neural Network",
+          "86.9%",
+          "90.2%"
+        ],
+        [
+          "Naive Bayes",
+          "67.2%",
+          "88.5%"
+        ],
+        [
+          "Decision Tree",
+          "73.8%",
+          "82.0%"
+        ]
+      ]
+    },
+    "figure": "heart-disease-results.png",
+    "figureCaption": "Feature selection helps most models, especially Naive Bayes (+21 points). The test set has 61 patients, so one prediction moves accuracy by about 1.6 points.",
+    "stack": [
+      "scikit-learn",
+      "XGBoost",
+      "MLflow",
+      "pandas"
+    ],
+    "links": [
+      {
+        "label": "Code on GitHub",
+        "url": "https://github.com/Faizarashid-ai/Heart-Disease-Prediction"
+      }
+    ]
+  },
+  {
+    "slug": "cnn-image-classification",
+    "title": "CNN Image Classification",
+    "area": "vision",
+    "summary": "Convolutional networks for cats vs. dogs and a three-class CIFAR-10 task.",
+    "headline": "90.6%",
+    "headlineLabel": "accuracy on airplane, automobile and bird",
+    "problem": "A hands-on comparison of binary and multi-class image classification with convolutional networks built from scratch, including what the models get wrong.",
+    "approach": [
+      "Binary task: a 4-layer CNN on about 8,000 Kaggle cat and dog photos at 150 x 150, with rotation, shift, zoom, shear and flip augmentation",
+      "Multi-class task: a 3-layer CNN on three CIFAR-10 classes (airplane, automobile, bird) at 32 x 32",
+      "Evaluated with confusion matrices, classification reports, per-class accuracy and examples of correct and incorrect predictions"
+    ],
+    "results": {
+      "columns": [
+        "Task",
+        "Accuracy"
+      ],
+      "rows": [
+        [
+          "Cats vs. dogs (2,023 test images)",
+          "88.3%"
+        ],
+        [
+          "Airplane",
+          "90.7%"
+        ],
+        [
+          "Automobile",
+          "98.1%"
+        ],
+        [
+          "Bird",
+          "83.1%"
+        ],
+        [
+          "3-class overall",
+          "90.6%"
+        ]
+      ]
+    },
+    "figure": "cnn-results.png",
+    "figureCaption": "Birds are the hardest class; cars are almost always recognized.",
+    "stack": [
+      "TensorFlow",
+      "Keras",
+      "CNN",
+      "Data augmentation"
+    ],
+    "links": []
+  },
+  {
+    "slug": "llm-text-detection",
+    "title": "Detecting LLM-Generated Text Under Paraphrasing Attacks",
+    "area": "nlp",
+    "summary": "Why AI-text detectors fail after a single paraphrase, and a design that combines three signals.",
+    "headline": "3",
+    "headlineLabel": "detection signals combined: rewriting, representation and retrieval",
+    "problem": "Paraphrasing AI-generated text once with another model drops most detectors close to random guessing. Detectors that hold up are usually slow, expensive or need private data.",
+    "approach": [
+      "Reviewed rewriting-based, contrastive, adversarial and retrieval-based detectors and where each one breaks",
+      "Designed a Hybrid Multi-Signal Detector (HMSD): rewriting behavior from a small local LLM, multi-level contrastive text representations and embedding-based retrieval, fused by a small classifier",
+      "Designed an attack-aware evaluation with single-step, multi-step, cross-model, style-transfer and human-edited paraphrases, tested in and out of distribution"
+    ],
+    "results": null,
+    "figure": null,
+    "figureCaption": null,
+    "stack": [
+      "NLP",
+      "Large language models",
+      "Contrastive learning",
+      "Retrieval"
+    ],
+    "links": []
+  }
+]
