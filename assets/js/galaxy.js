@@ -141,6 +141,7 @@ export function createGalaxy(canvas, projects, { onHover, pages = "/dark/project
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     home.z = w < 760 ? 16 : 11;
+    world.position.x = w < 760 ? 0 : 2.4; // keep the map clear of the name on wide screens
     if (!focusArea) camTarget.copy(home);
     camera.updateProjectionMatrix();
   }
@@ -166,7 +167,7 @@ export function createGalaxy(canvas, projects, { onHover, pages = "/dark/project
       frame.lastK = k;
     }
 
-    if (!dragging) rotY += spin;
+    if (!dragging && !focusArea) rotY += spin;
     world.rotation.y += (rotY + parallaxX * 0.25 - world.rotation.y) * 0.05;
     world.rotation.x += (-parallaxY * 0.15 - world.rotation.x) * 0.05;
 
@@ -202,7 +203,7 @@ export function createGalaxy(canvas, projects, { onHover, pages = "/dark/project
     focus(area) {
       focusArea = area;
       if (!area) { camTarget.copy(home); lookTarget.set(0, 0, 0); return; }
-      const c = new THREE.Vector3(...AREAS[area].center).applyEuler(world.rotation);
+      const c = new THREE.Vector3(...AREAS[area].center).applyEuler(world.rotation).add(world.position);
       lookTarget.copy(c);
       camTarget.copy(c).add(new THREE.Vector3(0, 0.4, 5.2));
     },

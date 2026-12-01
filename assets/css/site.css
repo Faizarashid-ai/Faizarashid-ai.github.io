@@ -176,7 +176,7 @@ body.dark .bar, body.dark main, body.dark footer, .g-hero { position: relative; 
 }
 .chips button:hover { border-color: var(--ink-soft); }
 .chips button[aria-pressed="true"] { background: var(--ink); color: #090c1a; border-color: var(--ink); }
-.g-hint { font-family: var(--display); font-size: .85rem; color: var(--ink-soft); margin-top: 1.25rem !important; }
+.g-hero .g-hint { font-family: var(--display); font-size: .9rem; color: var(--ink-soft); margin-top: 1.25rem !important; }
 .g-hint .star { display: inline-block; width: .65rem; height: .65rem; border-radius: 50%; background: var(--star); box-shadow: 0 0 10px var(--star); vertical-align: middle; margin-right: .3rem; }
 
 .tip {
