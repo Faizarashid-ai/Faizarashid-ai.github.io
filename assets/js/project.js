@@ -2,7 +2,7 @@
 // Each page only sets data-slug on <body>. Optional: data-pages (where project
 // pages live, default "/projects/") and class "dark" for the dark theme.
 import { createScene, AREAS } from "./scene.js";
-import { createBars } from "./bars3d.js?v=5";
+import { createBars } from "./bars3d.js?v=6";
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const slug = document.body.dataset.slug;
@@ -55,7 +55,7 @@ if (!p) {
     </section>` : "";
 
   const cover = p.cover ? `
-    <div class="cover" id="cover"><img src="${root}assets/img/${esc(p.cover)}" alt="" width="1600" height="640"></div>` : "";
+    <div class="cover${p.cover3d ? " cover3d" : ""}" id="cover"><img src="${root}assets/img/${esc(p.cover)}" alt="" width="1600" height="640">${p.cover3d ? `<button type="button" class="replay" hidden>Scan again</button><span class="cover-hint" hidden>Drag to turn</span>` : ""}</div>` : "";
 
   const figure = p.figure ? `
     <figure class="figure">
@@ -109,9 +109,18 @@ if (!p) {
     b.addEventListener("mouseenter", pick);
   });
 
-  // cover tilts with the pointer
+  // live 3D cover, when the project has one; the drawn cover stays as a fallback
   const cv = document.getElementById("cover");
-  if (cv && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (cv && p.cover3d) {
+    import(`./covers/${p.cover3d}.js?v=6`).then(m => {
+      const c = m.mountCover(cv, { reduce: matchMedia("(prefers-reduced-motion: reduce)").matches });
+      cv.querySelector("img").remove();
+      const b = cv.querySelector(".replay"); b.hidden = false; b.addEventListener("click", () => c.replay());
+      cv.querySelector(".cover-hint").hidden = false;
+    }).catch(e => console.warn("3D cover unavailable", e));
+  }
+  // drawn covers tilt with the pointer
+  if (cv && !p.cover3d && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     cv.addEventListener("pointermove", e => {
       const b = cv.getBoundingClientRect();
       const x = (e.clientX - b.left) / b.width - .5, y = (e.clientY - b.top) / b.height - .5;

@@ -280,3 +280,17 @@ body.dark .cover, body.dark .chart3d { position: relative; z-index: 1; }
 .shots .shot:hover { transform: translateY(-4px) rotate(-1deg); }
 dialog.lightbox:has(img[src*="-phone"]) img { max-height: 80vh; }
 @media (prefers-reduced-motion: reduce) { .shots .shot { transition: none; } .shots .shot:hover { transform: none; } }
+
+/* live 3D cover */
+.cover.cover3d { aspect-ratio: 2.5 / 1; min-height: 20rem; background: #090c1a; }
+.cover.cover3d::after { display: none; }
+.cover3d-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; }
+.cover3d-canvas:active { cursor: grabbing; }
+.cover3d img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cover .replay {
+  position: absolute; right: 1rem; bottom: 1rem; z-index: 2;
+  font: 600 .9rem var(--display); color: #090c1a; background: #fde725; border: 0; border-radius: 999px;
+  padding: .5rem 1rem; cursor: pointer; box-shadow: 0 6px 20px rgba(253,231,37,.25);
+}
+.cover .replay:hover { filter: brightness(1.08); }
+.cover .cover-hint { position: absolute; left: 1rem; bottom: 1.1rem; z-index: 2; font: 500 .85rem var(--display); color: #9ba5bd; pointer-events: none; }

@@ -234,7 +234,8 @@
         "src": "ar-storybook/scene-phone.png",
         "caption": "The 3D scene anchored to the page"
       }
-    ]
+    ],
+    "cover3d": "ar-storybook"
   },
   {
     "slug": "gaussian-splatting-indoor",
