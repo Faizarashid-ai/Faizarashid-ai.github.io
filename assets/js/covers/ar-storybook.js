@@ -206,10 +206,11 @@ export function mountCover(host, { reduce = false } = {}) {
     const leg = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(.025, .02, .16, 6), dark)); leg.position.set(x, .08, z); fox.add(leg); legs.push(leg);
   }
   const tail = new THREE.Group(); tail.position.set(-.22, .22, 0); fox.add(tail);
-  const tailBody = shadowed(new THREE.Mesh(new THREE.ConeGeometry(.07, .3, 10), foxMat)); tailBody.rotation.z = Math.PI / 2 + .5; tailBody.position.x = -.12; tail.add(tailBody);
-  // white tail tip sits on the cone's base, which points away from the body
-  const tip = shadowed(new THREE.Mesh(new THREE.SphereGeometry(.06, 10, 8), white));
-  tip.position.set(-.12, 0, 0).add(new THREE.Vector3(0, -.15, 0).applyEuler(tailBody.rotation)); tail.add(tip);
+  // bushy tail: thick oval reaching back from the body and up a little, white tip at the far end
+  const tailBody = shadowed(new THREE.Mesh(new THREE.SphereGeometry(.07, 14, 10), foxMat));
+  tailBody.scale.set(2.4, 1, 1); tailBody.position.x = -.14; tailBody.rotation.z = -.5; tail.add(tailBody);
+  const tip = shadowed(new THREE.Mesh(new THREE.SphereGeometry(.055, 12, 10), white));
+  tip.position.copy(new THREE.Vector3(-.15, 0, 0).applyEuler(tailBody.rotation)).add(tailBody.position); tail.add(tip);
   grow.push({ obj: fox, delay: 1.0 });
 
   for (const g of grow) { g.base = g.obj.scale.clone(); g.obj.scale.setScalar(1e-3); }

@@ -2,7 +2,7 @@
 // Each page only sets data-slug on <body>. Optional: data-pages (where project
 // pages live, default "/projects/") and class "dark" for the dark theme.
 import { createScene, AREAS } from "./scene.js";
-import { createBars } from "./bars3d.js?v=7";
+import { createBars } from "./bars3d.js?v=8";
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const slug = document.body.dataset.slug;
@@ -116,7 +116,7 @@ if (!p) {
     const img = cv.querySelector("img");
     let ok = false;
     try { ok = !!document.createElement("canvas").getContext("webgl2") || !!document.createElement("canvas").getContext("webgl"); } catch (e) {}
-    if (ok) import(`./covers/${p.cover3d}.js?v=7`).then(m => {
+    if (ok) import(`./covers/${p.cover3d}.js?v=8`).then(m => {
       const c = m.mountCover(cv, { reduce: matchMedia("(prefers-reduced-motion: reduce)").matches });
       const canvas3d = cv.querySelector(".cover3d-canvas");
       canvas3d.style.opacity = "0";
