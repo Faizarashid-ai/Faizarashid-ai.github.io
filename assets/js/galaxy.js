@@ -24,7 +24,7 @@ function glowTexture(soft = 0.45) {
   return new THREE.CanvasTexture(c);
 }
 
-export function createGalaxy(canvas, projects, { onHover, pages = "/dark/projects/" } = {}) {
+export function createGalaxy(canvas, projects, { onHover, pages = "/projects/" } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   const scene = new THREE.Scene();

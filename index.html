@@ -4,30 +4,30 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Faiza Rashid | AI projects</title>
-  <meta name="description" content="Faiza Rashid, MS Artificial Intelligence student at COMSATS University Islamabad. Projects in medical computer vision, explainable AI, NLP and machine learning.">
-  <link rel="stylesheet" href="assets/css/site.css">
+  <meta name="description" content="Faiza Rashid, MS Artificial Intelligence student at COMSATS University Islamabad. An interactive 3D map of projects in medical computer vision, explainable AI, NLP and machine learning.">
+  <link rel="stylesheet" href="/assets/css/site.css">
 </head>
-<body>
+<body class="dark">
   <a class="skip" href="#projects">Skip to projects</a>
+  <canvas class="galaxy-bg" id="galaxy" aria-hidden="true"></canvas>
+  <div class="tip" id="tip" role="status" aria-live="polite"></div>
+
   <header class="bar">
-    <a class="home" href="./">Faiza Rashid</a>
+    <a class="home" href="/">Faiza Rashid</a>
     <nav aria-label="Main">
       <a href="#projects">Projects</a>
       <a href="#about">About</a>
       <a href="https://github.com/Faizarashid-ai">GitHub</a>
       <a href="https://www.linkedin.com/in/faizarashid-ai">LinkedIn</a>
-      <a class="switch" href="/dark/">Dark version</a>
+      <a class="switch" href="/light/">Light version</a>
     </nav>
   </header>
 
-  <section class="hero" aria-label="Introduction">
-    <canvas id="space" aria-hidden="true"></canvas>
-    <div class="hero-text">
-      <h1>Faiza Rashid</h1>
-      <p>MS Artificial Intelligence student at COMSATS University Islamabad. I build and test AI for medical images, and I check whether its explanations can be trusted.</p>
-      <p class="hint">Each point cloud is one area of my work, and each project page opens on its own cloud. Drag to turn it.</p>
-    </div>
-    <ul class="legend" id="legend"></ul>
+  <section class="g-hero" aria-label="Introduction">
+    <h1>Faiza Rashid</h1>
+    <p>MS Artificial Intelligence student at COMSATS University Islamabad. I build and test AI for medical images, and I check whether its explanations can be trusted.</p>
+    <div class="chips" id="chips" role="group" aria-label="Fly to a research area"></div>
+    <p class="g-hint"><span class="star" aria-hidden="true"></span>Each yellow star is a project. Hover one to see its result, click to open it, drag to turn the map.</p>
   </section>
 
   <main>
@@ -35,7 +35,6 @@
       <h2>Projects</h2>
       <ul class="rows" id="rows"></ul>
     </section>
-
     <section class="about" id="about">
       <h2>About</h2>
       <p>My MS thesis studies whether diffusion-based counterfactual explanations for chest X-rays point to real disease, or to shortcuts such as support devices and image artifacts. Separately, I work on counterfactual brain MRI generation with Diffusion Transformers and on multiple-instance learning for whole-slide pathology images.</p>
@@ -48,33 +47,61 @@
     <span>Faiza Rashid, Islamabad</span>
     <a href="https://github.com/Faizarashid-ai">GitHub</a>
     <a href="https://www.linkedin.com/in/faizarashid-ai">LinkedIn</a>
+    <a href="/light/">Light version</a>
   </footer>
 
   <script type="module">
-    import { createScene, AREAS } from "./assets/js/scene.js";
-
-    const legend = document.getElementById("legend");
-    for (const [key, a] of Object.entries(AREAS)) {
-      legend.insertAdjacentHTML("beforeend", `<li><span class="dot ${key}"></span>${a.label}</li>`);
-    }
-
-    let space;
-    try { space = createScene(document.getElementById("space")); } catch (e) { console.warn("3D view unavailable", e); }
+    import { createGalaxy } from "/assets/js/galaxy.js";
+    import { AREAS } from "/assets/js/scene.js";
 
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    const projects = await fetch("assets/projects.json").then(r => r.json());
+    const projects = await fetch("/assets/projects.json").then(r => r.json());
+    const tip = document.getElementById("tip");
+
+    let galaxy;
+    try {
+      galaxy = createGalaxy(document.getElementById("galaxy"), projects, {
+        onHover(p, x, y) {
+          if (!p) { tip.classList.remove("on"); return; }
+          tip.innerHTML = `<strong>${esc(p.title)}</strong><span class="num">${esc(p.headline)}</span><small>${esc(p.headlineLabel)}</small><em>Click to open</em>`;
+          const w = tip.offsetWidth, h = tip.offsetHeight;
+          tip.style.left = Math.min(x + 18, innerWidth - w - 12) + "px";
+          tip.style.top = Math.min(y + 18, innerHeight - h - 12) + "px";
+          tip.classList.add("on");
+        },
+      });
+    } catch (e) { console.warn("3D view unavailable", e); }
+
+    // area chips fly the camera to a cluster
+    const chips = document.getElementById("chips");
+    const all = document.createElement("button");
+    all.textContent = "Everything"; all.setAttribute("aria-pressed", "true");
+    chips.append(all);
+    const buttons = [all];
+    for (const [key, a] of Object.entries(AREAS)) {
+      const b = document.createElement("button");
+      b.innerHTML = `<span class="dot ${key}"></span>${a.label}`;
+      b.dataset.area = key; b.setAttribute("aria-pressed", "false");
+      chips.append(b); buttons.push(b);
+    }
+    chips.addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return;
+      for (const x of buttons) x.setAttribute("aria-pressed", String(x === b));
+      galaxy?.focus(b.dataset.area || null);
+    });
+
     const rows = document.getElementById("rows");
     for (const p of projects) {
       const li = document.createElement("li");
       li.className = "row";
-      li.innerHTML = `<a href="projects/${esc(p.slug)}/">
+      li.innerHTML = `<a href="/projects/${esc(p.slug)}/">
           <span class="dot ${esc(p.area)}" title="${esc(AREAS[p.area].label)}"></span>
           <span><h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p></span>
           <span class="metric">${esc(p.headline)}<small>${esc(p.headlineLabel)}</small></span>
         </a>`;
       const a = li.querySelector("a");
-      for (const ev of ["mouseenter", "focus"]) a.addEventListener(ev, () => space?.highlight(p.area));
-      for (const ev of ["mouseleave", "blur"]) a.addEventListener(ev, () => space?.highlight(null));
+      for (const ev of ["mouseenter", "focus"]) a.addEventListener(ev, () => galaxy?.highlightProject(p.slug));
+      for (const ev of ["mouseleave", "blur"]) a.addEventListener(ev, () => galaxy?.highlightProject(null));
       rows.append(li);
     }
   </script>
